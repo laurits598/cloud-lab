@@ -1,0 +1,33 @@
+services:
+  {name}:
+    image: {image}
+    container_name: {name}
+    hostname: {name}
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+
+    ports:
+      - "{ssh_port}:22"
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512m
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+    volumes:
+      - {volume_name}:/data
+
+    labels:
+      cloudlab.disk: "{disk}"
+      cloudlab.ssh_port: "{ssh_port}"
+
+volumes:
+  {volume_name}:
+    driver: local

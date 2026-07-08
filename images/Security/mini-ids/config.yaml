@@ -1,0 +1,16 @@
+# Network capture
+interface: null       # null = let Scapy pick the default interface
+bpf_filter: "ip or arp"
+protected_ips:
+  - "192.168.0.28"    # only analyze packets entering this server
+
+# Detection
+threshold: 0.5       # must match the threshold reported in models/metadata.json
+verbose: false       # true = print every packet's probability (debugging)
+alert_cooldown_seconds: 30  # one summarized alert per source per interval
+
+# Paths
+model_path: models/model.onnx
+scaler_path: models/scaler.pkl
+features_path: models/features.pkl
+log_file: logs/scan_alerts.csv
