@@ -1,0 +1,31 @@
+\section{Introduction}
+
+Infrastructure as a Service (IaaS) is a central model in modern cloud
+computing. It exposes basic resources such as virtual machines, containers,
+storage, networking, and accelerator devices instead of only providing a fixed
+application environment. The purpose of this project is to explore these ideas
+through a small practical cloud laboratory called CloudLab.
+
+CloudLab deploys workloads from a development machine to a separate compute
+machine. This makes it possible to experiment with different hardware resources,
+including GPU acceleration when a workload needs it. The project currently
+supports two deployment models: Docker Compose containers and KVM/libvirt
+virtual machines. The container workflow starts workloads from a local image
+catalog, including Linux distributions, databases, and a small intrusion
+detection system. The VM workflow provisions Ubuntu virtual machines from a
+reusable cloud image using cloud-init.
+
+The project is built as a lab environment rather than as a full cloud platform.
+A deployment request describes the workload name, CPU allocation, memory size,
+disk size, optional GPU count, network port mapping, and deployment type.
+CloudLab then uses SSH to orchestrate the deployment on the compute machine,
+either by rendering and starting a Docker Compose file or by creating and
+starting a libvirt VM.
+
+A small web console is also included for generating deployment plans and
+starting workloads through the same Python deployment interface. Overall,
+CloudLab is used to investigate how IaaS-style provisioning can be built with
+common open-source tools such as Docker, Docker Compose, SSH, KVM, libvirt,
+qcow2 images, and cloud-init. It provides a foundation for experimenting with
+resource limits, image management, remote access, GPU-enabled workloads,
+security tools, and future multi-node infrastructure.

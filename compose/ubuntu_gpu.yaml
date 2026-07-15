@@ -8,7 +8,8 @@ services:
     restart: unless-stopped
 
     ports:
-      - "2201:22"
+      - "2202:22"
+
 
     deploy:
       resources:
@@ -26,7 +27,9 @@ services:
 
     labels:
       cloudlab.disk: "10g"
-      cloudlab.ssh_port: "2201"
+      cloudlab.host_port: "2202"
+      cloudlab.service_port: "22"
+      cloudlab.volume_mount_path: "/data"
 
 volumes:
   ubuntu_gpu_disk0:

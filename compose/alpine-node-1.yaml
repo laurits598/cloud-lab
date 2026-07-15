@@ -1,0 +1,31 @@
+services:
+  alpine-node-1:
+    image: cloudlab-alpine-ssh:3.20
+    container_name: alpine-node-1
+    hostname: alpine-node-1
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+
+    ports:
+      - "2205:22"
+
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512m
+
+    volumes:
+      - alpine-node-1_disk0:/data
+
+    labels:
+      cloudlab.disk: "10g"
+      cloudlab.host_port: "2205"
+      cloudlab.service_port: "22"
+      cloudlab.volume_mount_path: "/data"
+
+volumes:
+  alpine-node-1_disk0:
+    driver: local

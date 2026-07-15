@@ -6,27 +6,22 @@ services:
     tty: true
     stdin_open: true
     restart: unless-stopped
-
-    ports:
-      - "{ssh_port}:22"
+{ports_block}
 
     deploy:
       resources:
         limits:
-          cpus: "1"
-          memory: 512m
-        reservations:
-          devices:
-            - driver: nvidia
-              count: 1
-              capabilities: [gpu]
+          cpus: "{cpu}"
+          memory: {memory}{reservations_block}
 
     volumes:
-      - {volume_name}:/data
+      - {volume_name}:{volume_mount_path}
 
     labels:
       cloudlab.disk: "{disk}"
-      cloudlab.ssh_port: "{ssh_port}"
+      cloudlab.host_port: "{host_port}"
+      cloudlab.service_port: "{service_port}"
+      cloudlab.volume_mount_path: "{volume_mount_path}"
 
 volumes:
   {volume_name}:

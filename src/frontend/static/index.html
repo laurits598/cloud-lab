@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CloudLab Console</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="brand-block">
+          <span class="brand-mark">CL</span>
+          <div>
+            <p class="eyebrow">Control Plane</p>
+            <h1>CloudLab Console</h1>
+          </div>
+        </div>
+        <div class="node-card" id="nodeCard">
+          <span>Compute node</span>
+          <strong>Loading...</strong>
+          <small>Reading src/config.py</small>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="catalog-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Catalog</p>
+              <h2>Products</h2>
+            </div>
+            <button class="ghost-button" id="refreshCatalog" type="button">Refresh</button>
+          </div>
+          <div class="category-bar" id="categoryBar"></div>
+          <div class="catalog-grid" id="catalogGrid"></div>
+        </section>
+
+        <section class="builder-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Builder</p>
+              <h2 id="selectedTitle">Select a product</h2>
+            </div>
+            <span class="pill" id="accessPill">No product</span>
+          </div>
+
+          <form id="deployForm" class="deploy-form">
+            <label>
+              Deployment name
+              <input id="nameInput" name="name" autocomplete="off" placeholder="node-1" required>
+            </label>
+
+            <div class="resource-grid">
+              <label>
+                CPU
+                <input id="cpuInput" name="cpu" type="number" min="0.1" max="128" step="0.1" required>
+              </label>
+              <label>
+                RAM
+                <select id="memoryInput" name="memory">
+                  <option value="512m">512 MB</option>
+                  <option value="1g">1 GB</option>
+                  <option value="2g">2 GB</option>
+                  <option value="4g">4 GB</option>
+                  <option value="8g">8 GB</option>
+                  <option value="16g">16 GB</option>
+                  <option value="32g">32 GB</option>
+                </select>
+              </label>
+              <label>
+                Disk
+                <select id="diskInput" name="disk">
+                  <option value="10g">10 GB</option>
+                  <option value="20g">20 GB</option>
+                  <option value="50g">50 GB</option>
+                  <option value="100g">100 GB</option>
+                  <option value="250g">250 GB</option>
+                </select>
+              </label>
+              <label>
+                GPU
+                <select id="gpuInput" name="gpu">
+                  <option value="0">None</option>
+                  <option value="1">1 GPU</option>
+                  <option value="2">2 GPUs</option>
+                  <option value="4">4 GPUs</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field-row" id="hostPortField">
+              <label>
+                Host port
+                <input id="hostPortInput" name="hostPort" type="number" min="1" max="65535" placeholder="2201">
+              </label>
+              <p id="hostPortHint">Mapped to the selected service port.</p>
+            </div>
+
+            <div class="option-row" id="buildImageField" hidden>
+              <label class="checkbox-label">
+                <input id="buildImageInput" name="buildImage" type="checkbox" checked>
+                <span>Build image before deploy</span>
+              </label>
+              <p id="buildImageHint">Copies the Dockerfile context to the compute node before launch.</p>
+            </div>
+
+            <div class="vm-fields" id="vmFields" hidden>
+              <label>
+                VM user
+                <input id="vmUserInput" name="vmUser" autocomplete="off">
+              </label>
+              <label>
+                SSH public key path
+                <input id="sshKeyPathInput" name="sshPublicKeyPath" autocomplete="off">
+              </label>
+              <label>
+                Libvirt network
+                <input id="libvirtNetworkInput" name="libvirtNetwork" autocomplete="off">
+              </label>
+            </div>
+
+            <div class="actions">
+              <button class="secondary-button" id="generateButton" type="button">Generate Plan</button>
+              <button class="primary-button" id="deployButton" type="submit">Deploy</button>
+            </div>
+          </form>
+
+          <section class="result-panel" aria-live="polite">
+            <div class="result-header">
+              <span id="statusDot" class="status-dot idle"></span>
+              <strong id="statusText">Idle</strong>
+            </div>
+            <div id="warnings" class="warnings"></div>
+            <pre id="outputBlock">Choose a product to see generated deployment details.</pre>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>

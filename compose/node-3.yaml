@@ -1,0 +1,33 @@
+services:
+  node-3:
+    image: nginx:stable-alpine
+    container_name: node-3
+    hostname: node-3
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+
+    ports:
+      - "2201:22"
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512m
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+    volumes:
+      - node-3_disk0:/data
+
+    labels:
+      cloudlab.disk: "10g"
+      cloudlab.ssh_port: "2201"
+
+volumes:
+  node-3_disk0:
+    driver: local

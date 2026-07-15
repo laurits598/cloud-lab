@@ -5,26 +5,44 @@ import sys
 from src.config import COMPUTE_NODE
 
 
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
 IMAGES = {
     "ubuntu": {
         "tag": "cloudlab-ubuntu-ssh:24.04",
-        "dockerfile": "ubuntu/Dockerfile",
+        "context": "OperatingSystems/ubuntu",
     },
     "debian": {
         "tag": "cloudlab-debian-ssh:12",
-        "dockerfile": "debian/Dockerfile",
+        "context": "OperatingSystems/debian",
     },
     "rocky": {
         "tag": "cloudlab-rocky-ssh:9",
-        "dockerfile": "rocky/Dockerfile",
+        "context": "OperatingSystems/rocky",
     },
     "alpine": {
         "tag": "cloudlab-alpine-ssh:3.20",
-        "dockerfile": "alpine/Dockerfile",
+        "context": "OperatingSystems/alpine",
     },
     "fedora": {
         "tag": "cloudlab-fedora-ssh:40",
-        "dockerfile": "fedora/Dockerfile",
+        "context": "OperatingSystems/fedora",
+    },
+    "postgres": {
+        "tag": "cloudlab-postgres:16",
+        "context": "Databases/postgres",
+    },
+    "mysql": {
+        "tag": "cloudlab-mysql:8.4",
+        "context": "Databases/mysql",
+    },
+    "mongodb": {
+        "tag": "cloudlab-mongodb:8.0",
+        "context": "Databases/mongodb",
+    },
+    "mini-ids": {
+        "tag": "mini-ids:latest",
+        "context": "Security/mini-ids",
     },
 }
 
@@ -37,19 +55,20 @@ def build(image: str):
 
     remote = f"{COMPUTE_NODE['user']}@{COMPUTE_NODE['host']}"
     remote_path = COMPUTE_NODE["remote_path"] + "/images"
-
-    dockerfile = Path("images") / config["dockerfile"]
+    local_context = PROJECT_ROOT / "images" / config["context"]
+    remote_context = f"{remote_path}/{image}"
 
     subprocess.run(
-        ["ssh", remote, f"mkdir -p {remote_path}/{image}"],
+        ["ssh", remote, f"mkdir -p {remote_context}"],
         check=True,
     )
 
     subprocess.run(
         [
             "scp",
-            str(dockerfile),
-            f"{remote}:{remote_path}/{image}/Dockerfile",
+            "-r",
+            f"{local_context}/.",
+            f"{remote}:{remote_context}/",
         ],
         check=True,
     )
@@ -58,7 +77,7 @@ def build(image: str):
         [
             "ssh",
             remote,
-            f"cd {remote_path}/{image} && "
+            f"cd {remote_context} && "
             f"docker build -t {config['tag']} .",
         ],
         check=True,
@@ -67,6 +86,14 @@ def build(image: str):
     print(f"Built {config['tag']}")
 
 
+def build_all() -> None:
+    for image in IMAGES:
+        build(image)
+
+
 if __name__ == "__main__":
     target = sys.argv[1] if len(sys.argv) > 1 else "ubuntu"
-    build(target)
+    if target == "all":
+        build_all()
+    else:
+        build(target)

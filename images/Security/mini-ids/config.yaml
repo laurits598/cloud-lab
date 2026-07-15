@@ -2,12 +2,12 @@
 interface: null       # null = let Scapy pick the default interface
 bpf_filter: "ip or arp"
 protected_ips:
-  - "192.168.0.28"    # only analyze packets entering this server
+  - "192.168.0.64"    # only analyze packets entering this server
 
 # Detection
 threshold: 0.5       # must match the threshold reported in models/metadata.json
 verbose: false       # true = print every packet's probability (debugging)
-alert_cooldown_seconds: 30  # one summarized alert per source per interval
+alert_cooldown_seconds: 5  # one summarized alert per source per interval
 
 # Paths
 model_path: models/model.onnx

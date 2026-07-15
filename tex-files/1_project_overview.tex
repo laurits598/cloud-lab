@@ -1,0 +1,49 @@
+\section{Project Overview}
+
+CloudLab is built as a small control plane for deploying infrastructure on a
+separate compute machine. The development machine hosts the source code and the
+web interface, while the compute machine provides the CPU, memory, storage, and
+GPU resources used by the deployed workloads. Communication between the two
+machines takes place over SSH. This structure makes it possible to test several
+IaaS concepts on physical hardware without requiring a complete cloud platform.
+
+The project supports both containers and virtual machines through one Python
+deployment interface. A request contains the workload name, deployment type,
+CPU, memory, disk size, network port, and optional GPU allocation. The Python
+backend validates this request and selects the correct deployment method. For a
+container, it generates a Docker Compose file, copies it to the compute machine,
+and starts the workload remotely. For a virtual machine, it creates cloud-init
+configuration, prepares a qcow2 disk from an Ubuntu cloud image, defines the
+machine with libvirt, and starts it with KVM. The result includes the assigned IP
+address and the command needed to access the workload.
+
+Container images are organised in a local catalog containing Linux systems,
+databases, and security tools. A build utility copies the selected Docker build
+context to the compute machine and builds the image there. This keeps image
+building and workload execution on the machine that provides the infrastructure
+resources. Persistent Docker volumes, port mappings, resource limits, and
+NVIDIA GPU reservations are added through the generated Compose configuration.
+
+The web console provides a simpler way to use the same deployment functions.
+It reads the available products from the image catalog, lets the user select
+resource values, and can either generate a deployment plan or start the
+deployment. The frontend sends JSON requests to a small Python HTTP server,
+which connects the interface to the existing deployment and image-building
+code. The command-line and web workflows therefore share the same backend.
+
+\subsection{Chosen Tools}
+
+Python is used for the control logic, request validation, configuration, image
+building, and remote orchestration. The frontend is implemented with HTML, CSS,
+and plain JavaScript. This avoids an additional frontend framework and is
+sufficient for the current web console. Python's built-in HTTP server exposes
+the static frontend and a small JSON API.
+
+Docker and Docker Compose provide container images, resource limits, networking,
+volumes, and optional GPU access. KVM and libvirt provide hardware-accelerated
+virtual machines, while qcow2 images reduce disk usage through reusable backing
+images. Cloud-init configures VM users and SSH keys during the first boot. SSH
+and SCP connect the control machine to the compute machine and are used to copy
+configuration files, build images, and execute deployment commands. Together,
+these tools form a compact platform for experimenting with IaaS provisioning
+across different workload types and hardware resources.

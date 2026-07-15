@@ -1,0 +1,31 @@
+services:
+  ubuntu-node-1:
+    image: cloudlab-ubuntu-ssh:24.04
+    container_name: ubuntu-node-1
+    hostname: ubuntu-node-1
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+
+    ports:
+      - "2202:22"
+
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512m
+
+    volumes:
+      - ubuntu-node-1_disk0:/data
+
+    labels:
+      cloudlab.disk: "10g"
+      cloudlab.host_port: "2202"
+      cloudlab.service_port: "22"
+      cloudlab.volume_mount_path: "/data"
+
+volumes:
+  ubuntu-node-1_disk0:
+    driver: local
